@@ -1,0 +1,22 @@
+{
+  "name": "mrdrive-landau-clone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Produktionsnahes MVP eines Taxi-Buchungssystems fuer Landau mit Backend, mobiler App und Admin-Panel.",
+  "workspaces": [
+    "apps/backend",
+    "apps/admin",
+    "apps/mobile"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace apps/backend",
+    "dev:backend": "npm run dev --workspace apps/backend",
+    "dev:admin": "npm run dev --workspace apps/admin",
+    "dev:mobile": "npm run start --workspace apps/mobile",
+    "lint": "npm run lint --workspaces --if-present",
+    "check": "npm run check --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
