@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "MrDrive Landau",
+    "slug": "mrdrive-landau-clone",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#111827"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "de.mrdrive.landau.clone",
+      "config": {
+        "googleMapsApiKey": ""
+      },
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "MrDrive nutzt deinen Standort, damit Kunden den Fahrer live verfolgen können."
+      }
+    },
+    "android": {
+      "package": "de.mrdrive.landau.clone",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": ""
+        }
+      }
+    },
+    "extra": {
+      "apiUrl": "http://localhost:4000/api",
+      "socketUrl": "http://localhost:4000"
+    }
+  }
+}
