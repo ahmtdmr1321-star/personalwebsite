@@ -18,5 +18,13 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "@xmldom/xmldom": "^0.9.10",
+    "metro": "0.81.5",
+    "metro-config": "0.81.5",
+    "metro-resolver": "0.81.5",
+    "postcss": "^8.5.14",
+    "tar": "^7.5.15"
   }
 }
