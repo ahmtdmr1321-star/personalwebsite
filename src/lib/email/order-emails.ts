@@ -12,10 +12,13 @@ type OrderWithItems = Order & {
 };
 
 function toEmailOrder(order: OrderWithItems) {
+  const fulfillmentType: "Lieferung" | "Abholung" =
+    order.fulfillmentType === "DELIVERY" ? "Lieferung" : "Abholung";
+
   return {
     orderNumber: order.orderNumber,
     customerName: `${order.customerFirstName} ${order.customerLastName}`,
-    fulfillmentType: order.fulfillmentType === "DELIVERY" ? "Lieferung" : "Abholung",
+    fulfillmentType,
     paymentMethod: order.paymentMethod.replaceAll("_", " "),
     paymentStatus: order.paymentStatus.replaceAll("_", " "),
     total: order.totalCents / 100,
