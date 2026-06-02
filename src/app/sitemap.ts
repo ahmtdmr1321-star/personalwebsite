@@ -7,6 +7,9 @@ const routes = [
   "/kontakt",
   "/ueber-uns",
   "/liefergebiet",
+  "/anmelden",
+  "/registrieren",
+  "/passwort-vergessen",
   "/impressum",
   "/datenschutz",
   "/agb"
