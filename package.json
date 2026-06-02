@@ -1,0 +1,39 @@
+{
+  "name": "mira-restaurant-website",
+  "version": "1.0.0",
+  "description": "Dieses Repository enthält die Planung für den vollständigen Relaunch der Website von Mira Döner und Pizzahaus in Maikammer.",
+  "private": true,
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmtdmr1321-star/personalwebsite.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ahmtdmr1321-star/personalwebsite/issues"
+  },
+  "homepage": "https://github.com/ahmtdmr1321-star/personalwebsite#readme",
+  "dependencies": {
+    "next": "^16.2.7",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "@types/react": "^19.2.16",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "^16.2.7",
+    "typescript": "^6.0.3"
+  }
+}
