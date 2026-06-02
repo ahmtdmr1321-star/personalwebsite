@@ -23,6 +23,9 @@
     "url": "https://github.com/ahmtdmr1321-star/personalwebsite/issues"
   },
   "homepage": "https://github.com/ahmtdmr1321-star/personalwebsite#readme",
+  "overrides": {
+    "postcss": "^8.5.15"
+  },
   "dependencies": {
     "next": "^16.2.7",
     "react": "^19.2.7",
