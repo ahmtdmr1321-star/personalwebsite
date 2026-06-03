@@ -1,0 +1,331 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CUSTOMER
+  STAFF
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum FulfillmentType {
+  DELIVERY
+  PICKUP
+}
+
+enum PaymentMethod {
+  STRIPE_CARD
+  STRIPE_APPLE_PAY
+  STRIPE_GOOGLE_PAY
+  PAYPAL
+  CASH_ON_DELIVERY
+  CASH_ON_PICKUP
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  PAID
+  FAILED
+  REFUNDED
+  CASH_PENDING
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED_AMOUNT
+  FREE_DELIVERY
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  firstName     String?
+  lastName      String?
+  phone         String?
+  role          UserRole  @default(CUSTOMER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  orders        Order[]
+  addresses     Address[]
+  resetTokens   PasswordResetToken[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Address {
+  id          String   @id @default(cuid())
+  userId      String?
+  firstName   String
+  lastName    String
+  street      String
+  houseNumber String
+  postalCode  String
+  city        String
+  floor       String?
+  note        String?
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  orders Order[]
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  categoryId     String
+  sku            String?  @unique
+  number         String?
+  name           String
+  slug           String   @unique
+  description    String?
+  imageUrl       String?
+  basePriceCents Int
+  taxRate        Decimal  @default(7.00) @db.Decimal(5, 2)
+  isActive       Boolean  @default(true)
+  isPopular      Boolean  @default(false)
+  isVegetarian   Boolean  @default(false)
+  isSpicy        Boolean  @default(false)
+  ageRestricted  Boolean  @default(false)
+  allergens      String[] @default([])
+  additives      String[] @default([])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  category Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants ProductVariant[]
+  options  ProductOption[]
+  items    OrderItem[]
+}
+
+model ProductVariant {
+  id         String  @id @default(cuid())
+  productId  String
+  name       String
+  priceCents Int
+  sortOrder  Int     @default(0)
+  isDefault  Boolean @default(false)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductOption {
+  id         String  @id @default(cuid())
+  productId  String
+  name       String
+  priceCents Int     @default(0)
+  sortOrder  Int     @default(0)
+  isActive   Boolean @default(true)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Coupon {
+  id                    String       @id @default(cuid())
+  code                  String       @unique
+  description           String?
+  discountType          DiscountType
+  discountValue         Int
+  minimumOrderCents     Int          @default(0)
+  maxDiscountCents      Int?
+  validFrom             DateTime?
+  validUntil            DateTime?
+  usageLimit            Int?
+  usageLimitPerCustomer Int?
+  isActive              Boolean      @default(true)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  orders Order[]
+}
+
+model DeliveryZone {
+  id                    String   @id @default(cuid())
+  name                  String
+  postalCodes           String[] @default([])
+  minimumOrderCents     Int
+  deliveryFeeCents      Int
+  freeDeliveryFromCents Int?
+  estimatedMinutesMin   Int
+  estimatedMinutesMax   Int
+  isActive              Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  orders Order[]
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OpeningHour {
+  id                 String  @id @default(cuid())
+  weekday            Int
+  opensAt            String
+  closesAt           String
+  orderCutoffMinutes Int     @default(15)
+  isClosed           Boolean @default(false)
+}
+
+model Order {
+  id                String          @id @default(cuid())
+  orderNumber       String          @unique
+  userId            String?
+  status            OrderStatus     @default(PENDING)
+  fulfillmentType   FulfillmentType
+  paymentStatus     PaymentStatus   @default(PENDING)
+  paymentMethod     PaymentMethod
+  customerEmail     String
+  customerPhone     String
+  customerFirstName String
+  customerLastName  String
+  deliveryAddressId String?
+  deliveryZoneId    String?
+  subtotalCents     Int
+  discountCents     Int             @default(0)
+  deliveryFeeCents  Int             @default(0)
+  totalCents        Int
+  taxCents          Int
+  couponId          String?
+  customerNote      String?
+  requestedTime     DateTime?
+  stripePaymentId   String?
+  paypalOrderId     String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  user            User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  deliveryAddress Address?           @relation(fields: [deliveryAddressId], references: [id], onDelete: SetNull)
+  deliveryZone    DeliveryZone?      @relation(fields: [deliveryZoneId], references: [id], onDelete: SetNull)
+  coupon          Coupon?            @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+  payments        Payment[]
+  statusEvents    OrderStatusEvent[]
+}
+
+model OrderItem {
+  id              String  @id @default(cuid())
+  orderId         String
+  productId       String?
+  productName     String
+  productSlug     String?
+  variantName     String?
+  quantity        Int
+  unitPriceCents  Int
+  totalPriceCents Int
+  selectedOptions Json
+  note            String?
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String
+  provider          String
+  providerPaymentId String?
+  amountCents       Int
+  currency          String        @default("EUR")
+  status            PaymentStatus
+  rawPayload        Json?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model OrderStatusEvent {
+  id        String      @id @default(cuid())
+  orderId   String
+  status    OrderStatus
+  message   String?
+  createdBy String?
+  createdAt DateTime    @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
